@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>URL Analyzer</title>
+    <style>
+        body { font-family: 'Segoe UI', sans-serif; max-width: 500px; margin: 50px auto; padding: 20px; text-align: center; background: #f9f9f9; }
+        input { width: 70%; padding: 10px; border: 1px solid #ccc; border-radius: 4px; font-size: 16px; }
+        button { padding: 10px 15px; background: #007BFF; color: white; border: none; border-radius: 4px; cursor: pointer; font-size: 16px; }
+        button:hover { background: #0056b3; }
+        #result { margin-top: 30px; text-align: left; background: white; padding: 20px; border-radius: 8px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); display: none; }
+        .secure { color: green; font-weight: bold; }
+        .unsafe { color: red; font-weight: bold; }
+    </style>
+</head>
+<body>
+
+    <h2>🌐 Web URL Analyzer</h2>
+    <p>Kisi bhi website ka poora URL daal kar analyze karein:</p>
+    
+    <input type="text" id="urlInput" placeholder="https://example.com">
+    <button onclick="analyze()">Analyze</button>
+
+    <div id="result"></div>
+
+    <script>
+        async function analyze() {
+            const urlValue = document.getElementById('urlInput').value;
+            const resultDiv = document.getElementById('result');
+            
+            if(!urlValue) {
+                alert("Pehle URL toh daalein!");
+                return;
+            }
+
+            resultDiv.style.display = 'block';
+            resultDiv.innerHTML = '🔄 Analyzing... Please wait.';
+
+            try {
+                // Humare chalte hue Node.js backend server ko request bhejna
+                const response = await fetch('/api/analyze', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ url: urlValue })
+                });
+
+                const data = await response.json();
+
+                if (data.error) {
+                    resultDiv.innerHTML = `<p style="color:red;">❌ ${data.error}</p>`;
+                    return;
+                }
+
+                // Data ko sundar tareeqe se screen par dikhana
+                resultDiv.innerHTML = `
+                    <h3>📊 Analysis Report</h3>
+                    <p><strong>Domain:</strong> ${data.domain}</p>
+                    <p><strong>Protocol:</strong> ${data.protocol}</p>
+                    <p><strong>Security:</strong> <span class="${data.is_secure ? 'secure' : 'unsafe'}">${data.is_secure ? '🔒 HTTPS Secure' : '⚠️ Unsafe HTTP'}</span></p>
+                    <p><strong>Website Title:</strong> ${data.title}</p>
+                    <p><strong>Meta Description:</strong> ${data.description}</p>
+                `;
+
+            } catch (err) {
+                resultDiv.innerHTML = `<p style="color:red;">❌ Server se connect nahi ho paya. Check karein backend chal raha hai ya nahi.</p>`;
+            }
+        }
+    </script>
+</body>
+</html>
